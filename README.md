@@ -194,6 +194,10 @@ generation) and generation time `g` (years):
 **Large scaffolds.** The BAM is indexed with CSI (`samtools index -c`), which works for
 scaffolds longer than 512 Mb.
 
+## Plotting the results.
+
+I recommend using [MSMC2 Pretty Plot](https://github.com/aersoares81/MSMC2-Pretty-Plot) because it will take the results from these scripts without problems. You should check that repo, it tells you exactly how to do it [here](https://github.com/aersoares81/MSMC2-Pretty-Plot/tree/main#results-from-easy-msmc2).
+
 ## Requirements
 
 minimap2 ≥ 2.24, samtools ≥ 1.10, bcftools ≥ 1.10 (≥ 1.13 for HiFi), htslib, bedtools,
