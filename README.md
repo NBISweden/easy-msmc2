@@ -2,12 +2,12 @@
 
 These are scripts to make your life easier if you're running [MSMC2](https://github.com/stschiff/msmc2) on your computer/cluster.
 
-It goes from a single diploid genome, going straight from **reads + reference genome** to MSMC2 output. After you finish running MSMC2, you can use [MSMC2 Pretty Plot](https://github.com/aersoares81/MSMC2-Pretty-Plot) to plot your results.
+It goes straight from **reads + reference genome** to MSMC2 output, for a single diploid genome or for several individuals from one or more populations (see [Multiple individuals](#multiple-individuals)). After you finish running MSMC2, you can use [MSMC2 Pretty Plot](https://github.com/aersoares81/MSMC2-Pretty-Plot) to plot your results.
 
 > [!WARNING]  
 > This was designed to be used with systems running SLURM. Also, there are some hard-coded things, like a limit of 36 threads, because that's how big the nodes are in our cluster. If you have a bigger machine, dig into the script and edit it accordingly.
 
-There are two versions, depending on the sequencing data:
+For a single individual, there are two versions, depending on the sequencing data:
 
 | Script | Reads | Mapping | Mappability mask |
 |---|---|---|---|
@@ -30,8 +30,8 @@ To redo a step, delete its output.
 ## Installation
 
 ```bash
-git clone https://github.com/<user>/msmc2-pipeline.git
-cd msmc2-pipeline
+git clone https://github.com/NBISweden/easy-msmc2.git
+cd easy-msmc2
 ```
 
 ### Option A: conda
@@ -55,8 +55,9 @@ pixi run install-msmc-tools
 
 `bamCaller.py` and `generate_multihetsep.py` come from
 [msmc-tools](https://github.com/stschiff/msmc-tools), which is not on conda.
-The install script clones it into `tools/msmc-tools`. Point the pipeline scripts to it with
-`MSMC_TOOLS_DIR=/full/path/to/msmc2-pipeline/tools/msmc-tools`.
+The install script clones it into `tools/msmc-tools`, where the scripts find it automatically
+when run from the repository folder. Otherwise, point them to it with
+`MSMC_TOOLS_DIR=/full/path/to/easy-msmc2/tools/msmc-tools`.
 
 ## Usage
 
@@ -95,6 +96,79 @@ OUTDIR/
 `<tag>` is `nomask` or `map_k<K>`. Runs with and without the mappability mask therefore keep
 separate files and can be compared directly.
 
+## Multiple individuals
+
+MSMC2 can use several individuals at once, which gives more data per time interval than a
+single genome. The multi-individual scripts live next to the single-individual ones:
+
+| Script | What it does |
+|---|---|
+| `scripts/msmc2_multi_submit.sh` | checks inputs, then submits the two jobs below |
+| `scripts/msmc2_multi_call.sh` | mapping + calling, one SLURM array task per individual |
+| `scripts/msmc2_multi_combine.sh` | mappability mask + MSMC2 per population (runs after all calls finish) |
+
+Illumina and HiFi individuals can be mixed; the read type is set per individual.
+
+### Usage
+
+1. Make a samples table (tab-separated; see `examples/samples.tsv`):
+   ```
+   #sample  population  read_type  reads1                      reads2
+   ind01    popA        hifi       /path/ind01.hifi.fastq.gz   -
+   ind03    popB        illumina   /path/ind03_R1.fastq.gz     /path/ind03_R2.fastq.gz
+   ```
+   For HiFi, several read files can be given in `reads1`, separated by commas.
+2. Copy `examples/multi_config.sh`, and edit paths, filters and the SLURM resources
+   (`CALL_SBATCH`, `COMBINE_SBATCH`). Relative paths are read relative to the config file.
+3. Check everything without submitting:
+   ```bash
+   bash scripts/msmc2_multi_submit.sh my_config.sh --check
+   ```
+4. Submit:
+   ```bash
+   bash scripts/msmc2_multi_submit.sh my_config.sh
+   ```
+   Without SLURM, `--local` runs all steps one after another on the current machine.
+
+As for single individuals, finished steps are skipped when you submit again.
+
+### What is run
+
+For each population, MSMC2 is run on all its individuals together, using the two haplotypes
+**within** each individual: `-I 0-1,2-3,4-5,...`. With `RUN_PER_INDIVIDUAL=true` (the
+default), each individual is also run alone on the same sites. This helps spot an
+individual that behaves differently, for example because of low coverage or contamination.
+
+Only sites callable in **all** individuals of a population are used (the masks are
+intersected). Adding a low-coverage individual therefore reduces the callable genome for
+the whole population. Check `mean_coverage.txt` in each `samples/<name>/` folder.
+
+### Why only within-individual pairs
+
+Pairs of haplotypes from **different** individuals (for example `-I 0-2`) need phased data,
+so that each haplotype is a real chromosome copy along the whole scaffold. The variant
+calls here are not phased. For within-individual pairs, phase makes no difference, so the
+unphased calls are used directly (`generate_multihetsep.py --as_phased`, as recommended in
+msmc-tools for this case).
+
+Cross-individual pairs mainly improve resolution in the very recent past. They are also
+needed for cross-population analyses (relative cross-coalescence rate, `combineCrossCoal.py`).
+Both require chromosome-scale phasing, for example from trios or statistical phasing of
+many individuals, and are not included yet.
+
+### Outputs
+
+```
+OUTDIR/
+├── samples/<name>/                 BAM, per-scaffold VCFs, coverage masks, mean_coverage.txt
+├── mappability/                    GenMap mask (if used)
+├── msmc2_input/                    multihetsep files per population and scaffold
+├── msmc2_output/
+│   ├── <pop>_<tag>.final.txt       MSMC2 result per population
+│   └── per_individual/             each individual alone (if RUN_PER_INDIVIDUAL=true)
+└── logs/
+```
+
 ## Notes
 
 **Mappability mask.** The mask removes regions where reads of a given length cannot be placed
@@ -131,6 +205,8 @@ conda or pixi environment.
 - Schiffels S, Wang K (2020). MSMC and MSMC2: the Multiple Sequentially Markovian Coalescent.
   *Methods Mol Biol* 2090:147–166.
 - Li H (2018). Minimap2: pairwise alignment for nucleotide sequences. *Bioinformatics* 34:3094–3100.
+- Wang K, Mathieson I, O'Connell J, Schiffels S (2020). Tracking human population structure
+  through time from whole genome sequences. *PLoS Genet* 16:e1008552.
 - Danecek P et al. (2021). Twelve years of SAMtools and BCFtools. *GigaScience* 10:giab008.
 - Pockrandt C et al. (2020). GenMap: ultra-fast computation of genome mappability.
   *Bioinformatics* 36:3687–3692.

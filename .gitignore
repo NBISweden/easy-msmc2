@@ -1,0 +1,16 @@
+# msmc-tools are installed here by scripts/install_msmc_tools.sh
+tools/
+
+# pixi environment
+.pixi/
+
+# SLURM logs and pipeline outputs
+*.log
+results/
+*.bam
+*.bai
+*.csi
+*.vcf.gz
+*.bed.gz
+*.fai
+*.multihetsep.txt

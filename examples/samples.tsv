@@ -1,0 +1,5 @@
+#sample	population	read_type	reads1	reads2
+ind01	popA	hifi	/path/to/ind01.hifi.fastq.gz	-
+ind02	popA	hifi	/path/to/ind02_run1.hifi.fastq.gz,/path/to/ind02_run2.hifi.fastq.gz	-
+ind03	popB	illumina	/path/to/ind03_R1.fastq.gz	/path/to/ind03_R2.fastq.gz
+ind04	popB	illumina	/path/to/ind04_R1.fastq.gz	/path/to/ind04_R2.fastq.gz
