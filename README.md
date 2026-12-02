@@ -4,6 +4,9 @@ These are scripts to make your life easier if you're running [MSMC2](https://git
 
 It goes from a single diploid genome, going straight from **reads + reference genome** to MSMC2 output. After you finish running MSMC2, you can use [MSMC2 Pretty Plot](https://github.com/aersoares81/MSMC2-Pretty-Plot) to plot your results.
 
+> [!WARNING]  
+> This was designed to be used with systems running SLURM. Also, there are some hard-coded things, like a limit of 36 threads, because that's how big the nodes are in our cluster. If you have a bigger machine, dig into the script and edit it accordingly.
+
 There are two versions, depending on the sequencing data:
 
 | Script | Reads | Mapping | Mappability mask |
