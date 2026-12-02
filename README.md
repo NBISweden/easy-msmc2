@@ -5,8 +5,7 @@ These are scripts to make your life easier if you're running [MSMC2](https://git
 It goes straight from **reads + reference genome** to MSMC2 output, for a single diploid genome or for several individuals from one or more populations (see [Multiple individuals](#multiple-individuals)). After you finish running MSMC2, you can use [MSMC2 Pretty Plot](https://github.com/aersoares81/MSMC2-Pretty-Plot) to plot your results.
 
 > [!WARNING]  
-> This was designed to be used with systems running SLURM. Also, there are some hard-coded things, like a limit of 36 threads, because that's how big the nodes are in our cluster. If you have a bigger machine, dig into the script and edit it accordingly.
-> Also, for the multiple individuals scripts, I used Claude to help me. I haven't tested it yet, so if you run, and it works ok, or not, please let me know!
+> This was designed to be used with systems running SLURM. Also, there are some hard-coded things, like a limit of 36 threads, because that's how big the nodes are in our cluster. If you have a bigger machine, dig into the script and edit it accordingly. Also, for the multiple individuals scripts, I used Claude to help me. I haven't tested it yet, so if you run, and it works ok, or not, please let me know!
 
 For a single individual, there are two versions, depending on the sequencing data:
 
