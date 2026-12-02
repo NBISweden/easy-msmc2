@@ -1,0 +1,21 @@
+[workspace]
+name = "easy-msmc2"
+description = "Making it easier to run MSMC2 demographic inference from Illumina or PacBio HiFi reads"
+channels = ["conda-forge", "bioconda"]
+platforms = ["linux-64"]
+
+[dependencies]
+python = ">=3.8"
+minimap2 = ">=2.24"
+samtools = ">=1.15"
+bcftools = ">=1.15"
+htslib = ">=1.15"
+bedtools = "*"
+genmap = "*"
+msmc2 = ">=2.1"
+git = "*"
+
+[tasks]
+install-msmc-tools = "bash scripts/install_msmc_tools.sh"
+check-hifi = { cmd = "bash scripts/msmc2_hifi.sh", env = { CHECK_ONLY = "1" } }
+check-illumina = { cmd = "bash scripts/msmc2_illumina.sh", env = { CHECK_ONLY = "1" } }

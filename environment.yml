@@ -1,0 +1,14 @@
+name: msmc2
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python>=3.8        # for msmc-tools scripts
+  - minimap2>=2.24
+  - samtools>=1.15
+  - bcftools>=1.15     # >= 1.13 needed for the HiFi preset (-X pacbio-ccs)
+  - htslib>=1.15       # bgzip, tabix
+  - bedtools
+  - genmap
+  - msmc2>=2.1
+  - git                # to install msmc-tools
