@@ -6,6 +6,7 @@ It goes straight from **reads + reference genome** to MSMC2 output, for a single
 
 > [!WARNING]  
 > This was designed to be used with systems running SLURM. Also, there are some hard-coded things, like a limit of 36 threads, because that's how big the nodes are in our cluster. If you have a bigger machine, dig into the script and edit it accordingly.
+> Also, for the multiple individuals scripts, I used Claude to help me. I haven't tested it yet, so if you run, and it works ok, or not, please let me know!
 
 For a single individual, there are two versions, depending on the sequencing data:
 
