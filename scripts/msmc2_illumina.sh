@@ -7,18 +7,18 @@
 #SBATCH -o msmc2_illumina_%j.log
 
 # =============================================================================
-# Easy MSMC2 "pipeline" - PacBio HiFi reads, single diploid sample
+# Easy MSMC2 "pipeline" - Illumina paired-end reads, single diploid sample
 #
-#   HiFi reads + reference  ->  minimap2 (map-hifi)  ->  per-scaffold
-#   bcftools calls + coverage mask  ->  [optional GenMap mask]  ->  MSMC2
+#   Illumina reads + reference  ->  minimap2 (sr)  ->  per-scaffold
+#   bcftools calls + coverage mask  ->  GenMap mappability mask  ->  MSMC2
 #
 # THIS WAS DESIGNED FOR SYSTEMS RUNNING SLURM
 # BUT I AM SURE YOU CAN ADAPT IT TO YOUR OWN NON-SLURM SYSTEMS
 #
 # Usage:
 #   1. Edit the CONFIG block below.
-#   2. Check tools:   CHECK_ONLY=1 bash scripts/msmc2_hifi.sh
-#   3. Submit:        sbatch scripts/msmc2_hifi.sh
+#   2. Check tools:   CHECK_ONLY=1 bash scripts/msmc2_illumina.sh
+#   3. Submit:        sbatch scripts/msmc2_illumina.sh
 #
 # Finished steps are skipped on re-run (delete their outputs to redo them).
 # =============================================================================
